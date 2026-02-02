@@ -1,0 +1,1 @@
+{"version":3,"file":"orders.controller.d.ts","sourceRoot":"","sources":["../../src/orders/orders.controller.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,aAAa,EAAE,MAAM,kBAAkB,CAAC;AAEjD,qBAEa,gBAAgB;IACf,OAAO,CAAC,QAAQ,CAAC,aAAa;gBAAb,aAAa,EAAE,aAAa;IAKnD,OAAO;;;;;;IAWP,OAAO,CAA4B,EAAE,EAAE,MAAM;;;;;;CAOpD"}

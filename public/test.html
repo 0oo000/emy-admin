@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emby管理系统 - 测试页面</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background: #0056b3;
+        }
+        
+        .response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Emby管理系统测试</h1>
+        
+        <div id="status" class="status loading">正在初始化...</div>
+        
+        <div>
+            <button class="button" onclick="testHealth()">🏥 健康检查</button>
+            <button class="button" onclick="testStats()">📊 账户统计</button>
+            <button class="button" onclick="testAccounts()">📋 账户列表</button>
+            <button class="button" onclick="testPagination()">📄 分页测试</button>
+        </div>
+        
+        <div id="response" class="response">点击按钮测试API功能...</div>
+    </div>
+
+    <script>
+        console.log('测试页面加载完成');
+        
+        const BASE_URL = 'http://localhost:3000';
+        const API_BASE = 'http://localhost:3000/api/v1';
+        
+        function updateStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+        }
+        
+        function updateResponse(content) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : content;
+        }
+        
+        async function makeRequest(url, description) {
+            try {
+                updateStatus(`正在${description}...`, 'loading');
+                updateResponse('请求中...');
+                
+                console.log(`发起请求: ${url}`);
+                const response = await fetch(url);
+                console.log(`响应状态: ${response.status}`);
+                
+                const data = await response.json();
+                console.log(`响应数据:`, data);
+                
+                if (response.ok) {
+                    updateStatus(`${description}成功`, 'success');
+                    updateResponse(data);
+                } else {
+                    updateStatus(`${description}失败: ${response.status}`, 'error');
+                    updateResponse(data);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error(`${description}错误:`, error);
+                updateStatus(`${description}失败: ${error.message}`, 'error');
+                updateResponse(`错误: ${error.message}`);
+                throw error;
+            }
+        }
+        
+        function testHealth() {
+            console.log('点击了健康检查按钮');
+            makeRequest(`${BASE_URL}/health`, '健康检查');
+        }
+        
+        function testStats() {
+            console.log('点击了统计按钮');
+            makeRequest(`${API_BASE}/emby-accounts/stats`, '获取统计');
+        }
+        
+        function testAccounts() {
+            console.log('点击了账户列表按钮');
+            makeRequest(`${API_BASE}/emby-accounts`, '获取账户列表');
+        }
+        
+        function testPagination() {
+            console.log('点击了分页测试按钮');
+            makeRequest(`${API_BASE}/emby-accounts?page=1&limit=5`, '分页测试');
+        }
+        
+        // 页面加载完成后自动检查系统状态
+        window.addEventListener('load', async () => {
+            console.log('页面加载完成，开始自动检查系统状态');
+            try {
+                await makeRequest(`${BASE_URL}/health`, '系统状态检查');
+            } catch (error) {
+                console.error('自动状态检查失败:', error);
+            }
+        });
+        
+        // 确保脚本加载
+        console.log('所有函数已定义完成');
+    </script>
+</body>
+</html>

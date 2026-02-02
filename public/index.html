@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emby管理系统</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #28a745;
+        }
+        
+        .api-section {
+            margin-bottom: 30px;
+        }
+        
+        .api-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .api-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .api-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        
+        .api-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .response-area {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .response-area h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .response-content {
+            background: #fff;
+            border-radius: 5px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .endpoints-list {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .endpoints-list h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .endpoint {
+            background: white;
+            border-radius: 5px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .method {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Emby管理系统</h1>
+            <p>企业级Emby账户管理平台</p>
+        </div>
+        
+        <div class="content">
+            <div class="status-card">
+                <h3>🚀 系统状态</h3>
+                <p id="system-status">正在检查系统状态...</p>
+            </div>
+            
+            <div class="api-section">
+                <h3>📊 快速操作</h3>
+                <div class="api-buttons">
+                    <button class="api-button" onclick="checkHealth()">🏥 健康检查</button>
+                    <button class="api-button" onclick="getStats()">📊 账户统计</button>
+                    <button class="api-button" onclick="getAccounts()">📋 账户列表</button>
+                    <button class="api-button" onclick="testPagination()">📄 分页测试</button>
+                </div>
+            </div>
+            
+            <div class="response-area">
+                <h4>📤 API响应</h4>
+                <div id="response" class="response-content">点击上方按钮测试API功能...</div>
+            </div>
+            
+            <div class="endpoints-list">
+                <h4>🔗 可用API端点</h4>
+                <div class="endpoint">
+                    <span class="method">GET</span>/health - 系统健康检查
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span>/api/v1/emby-accounts - 获取所有账户
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span>/api/v1/emby-accounts/stats - 账户统计
+                </div>
+                <div class="endpoint">
+                    <span class="method">GET</span>/api/v1/emby-accounts/:id - 获取账户详情
+                </div>
+                <div class="endpoint">
+                    <span class="method">POST</span>/api/v1/emby-accounts - 创建新账户
+                </div>
+                <div class="endpoint">
+                    <span class="method">PUT</span>/api/v1/emby-accounts/:id - 更新账户
+                </div>
+                <div class="endpoint">
+                    <span class="method">DELETE</span>/api/v1/emby-accounts/:id - 删除账户
+                </div>
+                <div class="endpoint">
+                    <span class="method">POST</span>/api/v1/emby-accounts/:id/suspend - 暂停账户
+                </div>
+                <div class="endpoint">
+                    <span class="method">POST</span>/api/v1/emby-accounts/:id/activate - 激活账户
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:3000';
+        const API_BASE = 'http://localhost:3000/api/v1';
+        
+        function updateResponse(content, type = 'success') {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = `response-content ${type}`;
+            responseDiv.textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : content;
+        }
+        
+        async function makeRequest(url, options = {}) {
+            try {
+                updateResponse('正在请求...', 'loading');
+                const response = await fetch(url, options);
+                const data = await response.json();
+                updateResponse(data, response.ok ? 'success' : 'error');
+                return data;
+            } catch (error) {
+                updateResponse(`请求失败: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+        
+        async function checkHealth() {
+            console.log('checkHealth clicked');
+            try {
+                await makeRequest(`${BASE_URL}/health`);
+            } catch (error) {
+                console.error('Health check error:', error);
+            }
+        }
+
+        async function getStats() {
+            console.log('getStats clicked');
+            try {
+                await makeRequest(`${API_BASE}/emby-accounts/stats`);
+            } catch (error) {
+                console.error('Stats error:', error);
+            }
+        }
+
+        async function getAccounts() {
+            console.log('getAccounts clicked');
+            try {
+                await makeRequest(`${API_BASE}/emby-accounts`);
+            } catch (error) {
+                console.error('Accounts error:', error);
+            }
+        }
+
+        async function testPagination() {
+            console.log('testPagination clicked');
+            try {
+                await makeRequest(`${API_BASE}/emby-accounts?page=1&limit=5`);
+            } catch (error) {
+                console.error('Pagination error:', error);
+            }
+        }
+        
+        // 页面加载时检查系统状态
+        window.addEventListener('load', async () => {
+            console.log('Page loaded, checking system status...');
+            try {
+                console.log('Fetching health from:', `${BASE_URL}/health`);
+                const health = await fetch(`${BASE_URL}/health`);
+                const healthData = await health.json();
+                console.log('Health response:', healthData);
+
+                if (health.ok) {
+                    document.getElementById('system-status').innerHTML = `
+                        ✅ 系统运行正常<br>
+                        🕐 运行时间: ${Math.floor(healthData.uptime / 60)} 分钟<br>
+                        🌍 环境: ${healthData.environment}<br>
+                        📅 检查时间: ${new Date(healthData.timestamp).toLocaleString()}
+                    `;
+                } else {
+                    document.getElementById('system-status').innerHTML = '❌ 系统状态异常';
+                }
+            } catch (error) {
+                console.error('Health check failed:', error);
+                document.getElementById('system-status').innerHTML = '❌ 无法连接到服务器';
+            }
+        });
+
+        // 添加点击测试
+        console.log('Script loaded successfully');
+    </script>
+</body>
+</html>

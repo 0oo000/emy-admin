@@ -1,0 +1,61 @@
+=== 段落内容 ===
+1. FAQ
+2. RBAC
+3. RBAC
+4. GET /me/agent/dashboard
+5. GET /me/agent/users
+6. POST /me/agent/users
+7. POST /me/agent/orders
+8. GET /me/agent/commissions
+9. GET /me/agent/invitations
+10. GET /me/agent/reports
+11. GET /admin/agents
+12. POST /admin/agents/{id}/upgrade
+13. POST /admin/agents/{id}/credit
+14. POST /admin/agents/{id}/rebate-config
+15. GET /admin/agents/reports
+16. GET /me/wallet
+17. GET /me/wallet/transactions?type&from&to&page&size
+18. POST /wallet/recharges
+19. GET /wallet/recharges/{id}
+20. POST /wallet/recharges/{id}/cancel
+21. POST /payments/webhook/{channel}
+22. POST /orders
+23. POST /orders/{id}/pay-with-balance
+24. POST /orders/{id}/pay
+25. GET /admin/wallet/accounts
+26. POST /admin/wallet/{userId}/credit
+27. POST /admin/wallet/{userId}/debit
+28. GET /admin/wallet/transactions
+29. GET /admin/wallet/recharges
+30. Idempotency-Keychannel + channel_trade_no
+31. User: id, email, password_hash, role, status, tg_id, tg_username, created_at, updated_at
+32. EmbyAccount: id, username, display_name, owner_user_id, plan_id, status, expires_at, cluster_id, notes, created_at, updated_at
+33. Plan
+34. Order
+35. AgentProfile
+36. AgentCommission: id, agent_id, source_user_id, order_id, amount, rate, credited_amount, status(pending|settled), created_at
+37. AgentInvitation: id, agent_id, invite_code, invite_link, used_count, created_at
+38. WalletAccount: id, user_id, role_type(user|agent), balance DECIMAL(18,2), frozen_balance DECIMAL(18,2), currency CHAR(3), status(normal|frozen), created_at, updated_at
+39. WalletTransaction
+40. RechargeOrder: id, user_id, amount_expected, amount_paid, channel, channel_trade_no UNIQUE, status(pending|success|failed|closed), expire_at, paid_at, meta JSON, created_at, updated_at
+41. balance_after = balance_before + amount
+42. Idempotency-Key
+43. FREEZEPURCHASEUNFREEZE
+44. Coupon/PromoCodeRedeemCodeInvitationTicketNotice/WikiRaffle/Prize/EntryAuditLog
+45. RechargeOrder(status=pending)
+46. RechargeOrder(status=success, amount_paid, paid_at)
+47. WalletTransaction(RECHARGE, +amount_paid)WalletAccount.balance
+48. status=failed/closed
+49. FREEZEPURCHASE
+50. WalletTransaction(ADMIN_CREDIT|ADMIN_DEBIT)AuditLog
+51. REVERSAL
+52. Idempotency-Key
+53. successpending
+54. SSOT
+55. RBAC
+56. Commit-Reveal
+57. Idempotency-Key
+
+
+=== 表格内容 ===

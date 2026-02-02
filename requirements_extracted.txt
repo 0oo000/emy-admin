@@ -1,0 +1,57 @@
+FAQ
+RBAC
+RBAC
+GET /me/agent/dashboard
+GET /me/agent/users
+POST /me/agent/users
+POST /me/agent/orders
+GET /me/agent/commissions
+GET /me/agent/invitations
+GET /me/agent/reports
+GET /admin/agents
+POST /admin/agents/{id}/upgrade
+POST /admin/agents/{id}/credit
+POST /admin/agents/{id}/rebate-config
+GET /admin/agents/reports
+GET /me/wallet
+GET /me/wallet/transactions?type&from&to&page&size
+POST /wallet/recharges
+GET /wallet/recharges/{id}
+POST /wallet/recharges/{id}/cancel
+POST /payments/webhook/{channel}
+POST /orders
+POST /orders/{id}/pay-with-balance
+POST /orders/{id}/pay
+GET /admin/wallet/accounts
+POST /admin/wallet/{userId}/credit
+POST /admin/wallet/{userId}/debit
+GET /admin/wallet/transactions
+GET /admin/wallet/recharges
+Idempotency-Keychannel + channel_trade_no
+User: id, email, password_hash, role, status, tg_id, tg_username, created_at, updated_at
+EmbyAccount: id, username, display_name, owner_user_id, plan_id, status, expires_at, cluster_id, notes, created_at, updated_at
+Plan
+Order
+AgentProfile
+AgentCommission: id, agent_id, source_user_id, order_id, amount, rate, credited_amount, status(pending|settled), created_at
+AgentInvitation: id, agent_id, invite_code, invite_link, used_count, created_at
+WalletAccount: id, user_id, role_type(user|agent), balance DECIMAL(18,2), frozen_balance DECIMAL(18,2), currency CHAR(3), status(normal|frozen), created_at, updated_at
+WalletTransaction
+RechargeOrder: id, user_id, amount_expected, amount_paid, channel, channel_trade_no UNIQUE, status(pending|success|failed|closed), expire_at, paid_at, meta JSON, created_at, updated_at
+balance_after = balance_before + amount
+Idempotency-Key
+FREEZEPURCHASEUNFREEZE
+Coupon/PromoCodeRedeemCodeInvitationTicketNotice/WikiRaffle/Prize/EntryAuditLog
+RechargeOrder(status=pending)
+RechargeOrder(status=success, amount_paid, paid_at)
+WalletTransaction(RECHARGE, +amount_paid)WalletAccount.balance
+status=failed/closed
+FREEZEPURCHASE
+WalletTransaction(ADMIN_CREDIT|ADMIN_DEBIT)AuditLog
+REVERSAL
+Idempotency-Key
+successpending
+SSOT
+RBAC
+Commit-Reveal
+Idempotency-Key

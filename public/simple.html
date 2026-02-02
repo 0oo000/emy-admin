@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>简单测试</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        body { 
+            font-family: Arial; 
+            padding: 20px; 
+            background: #f0f0f0;
+        }
+        .button { 
+            background: blue; 
+            color: white; 
+            padding: 10px 20px; 
+            border: none; 
+            margin: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .result { 
+            background: white; 
+            padding: 10px; 
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 超简单测试页面</h1>
+    
+    <button class="button" onclick="test1()">测试1: 弹窗</button>
+    <button class="button" onclick="test2()">测试2: 修改文字</button>
+    <button class="button" onclick="test3()">测试3: API调用</button>
+    
+    <div id="result" class="result">
+        点击按钮测试...
+    </div>
+
+    <script>
+        console.log('页面加载完成');
+        
+        function test1() {
+            alert('按钮点击成功！JavaScript正常工作！');
+            console.log('test1 被调用');
+        }
+        
+        function test2() {
+            document.getElementById('result').innerHTML = '✅ 按钮点击成功！时间: ' + new Date().toLocaleString();
+            console.log('test2 被调用');
+        }
+        
+        function test3() {
+            console.log('test3 开始API调用');
+            document.getElementById('result').innerHTML = '正在调用API...';
+            
+            fetch('http://localhost:3000/health')
+                .then(response => {
+                    console.log('API响应状态:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('API响应数据:', data);
+                    document.getElementById('result').innerHTML = '✅ API调用成功！<br><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(error => {
+                    console.error('API调用失败:', error);
+                    document.getElementById('result').innerHTML = '❌ API调用失败: ' + error.message;
+                });
+        }
+        
+        // 页面加载完成后自动测试
+        window.onload = function() {
+            console.log('window.onload 触发');
+            document.getElementById('result').innerHTML = '✅ 页面加载完成，JavaScript正常工作！';
+        };
+    </script>
+</body>
+</html>

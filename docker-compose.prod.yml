@@ -1,0 +1,80 @@
+version: '3.8'
+
+# 生产环境配置 - 使用外部数据库
+# 使用方法: docker-compose -f docker-compose.prod.yml up -d
+
+services:
+  # Emby 管理系统应用（仅应用，不包含数据库）
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: emby-management-system:latest
+    container_name: emby-app
+    restart: unless-stopped
+    environment:
+      # 数据库配置（使用外部数据库）
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      
+      # Redis 配置（可选）
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      
+      # JWT 配置
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-30d}
+      
+      # 应用配置
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Asia/Shanghai
+      
+      # 默认管理员账号
+      DEFAULT_ADMIN_EMAIL: ${DEFAULT_ADMIN_EMAIL:-admin@emby.local}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-admin123456}
+      
+      # Emby 服务器配置（可选）
+      EMBY_SERVER_1_URL: ${EMBY_SERVER_1_URL:-}
+      EMBY_SERVER_1_API_KEY: ${EMBY_SERVER_1_API_KEY:-}
+      EMBY_SERVER_2_URL: ${EMBY_SERVER_2_URL:-}
+      EMBY_SERVER_2_API_KEY: ${EMBY_SERVER_2_API_KEY:-}
+      
+      # Telegram Bot 配置（可选）
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+      
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+    networks:
+      - emby-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # 资源限制（根据实际情况调整）
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  emby-network:
+    driver: bridge
+
